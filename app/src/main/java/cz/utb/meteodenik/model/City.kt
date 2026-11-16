@@ -17,3 +17,10 @@ data class Weather(
 
 @Serializable
 data class DailyWeather(val date: String, val minimum: Double?, val maximum: Double?)
+
+enum class LoadError { OFFLINE, TIMEOUT, SERVICE, INVALID_DATA, STORAGE }
+
+sealed interface ApiResult<out T> {
+    data class Success<T>(val value: T): ApiResult<T>
+    data class Failure(val error: LoadError): ApiResult<Nothing>
+}

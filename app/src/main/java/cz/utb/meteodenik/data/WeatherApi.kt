@@ -58,3 +58,19 @@ fun ForecastDto.toWeather(): Weather {
     }.filter { LocalDate.parse(it.date) < today }.takeLast(7).reversed()
     return Weather(current.temperature, current.humidity, current.wind, current.code, current.time, history)
 }
+
+suspend fun <T> apiCall(block: suspend () -> T): ApiResult<T> = try {
+    ApiResult.Success(block())
+} catch (e: SocketTimeoutException) {
+    ApiResult.Failure(LoadError.TIMEOUT)
+} catch (e: IOException) {
+    ApiResult.Failure(LoadError.OFFLINE)
+} catch (e: HttpException) {
+    ApiResult.Failure(LoadError.SERVICE)
+} catch (e: SerializationException) {
+    ApiResult.Failure(LoadError.INVALID_DATA)
+} catch (e: DateTimeParseException) {
+    ApiResult.Failure(LoadError.INVALID_DATA)
+} catch (e: IllegalArgumentException) {
+    ApiResult.Failure(LoadError.INVALID_DATA)
+}

@@ -89,7 +89,7 @@ fun CityListScreen(
 
 @Composable
 private fun CityCard(city: City, onOpen: () -> Unit, onRemove: () -> Unit) {
-    Card(modifier = Modifier.fillMaxWidth().testTag("city-${city.place.id}"),
+    Card(onClick = onOpen, modifier = Modifier.fillMaxWidth().testTag("city-${city.place.id}"),
         shape = RoundedCornerShape(22.dp), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primaryContainer)) {
         Row(Modifier.padding(20.dp), verticalAlignment = Alignment.Top) {
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(6.dp)) {

@@ -28,4 +28,18 @@ object CsvExport {
         }
     }
 
+    suspend fun create(context: Context, cities: List<City>): Uri = withContext(Dispatchers.IO) {
+        val directory = File(context.cacheDir, "exports")
+        if (!directory.exists() && !directory.mkdirs()) throw IOException("Export directory unavailable")
+        val file = File(directory, "meteodenik.csv")
+        file.writeText(content(cities), Charsets.UTF_8)
+        FileProvider.getUriForFile(context, "${context.packageName}.fileprovider", file)
+    }
+
+    fun shareIntent(uri: Uri): Intent = Intent(Intent.ACTION_SEND).apply {
+        type = "text/csv"
+        putExtra(Intent.EXTRA_STREAM, uri)
+        clipData = ClipData.newRawUri("CSV", uri)
+        addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+    }
 }

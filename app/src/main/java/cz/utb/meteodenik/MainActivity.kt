@@ -19,6 +19,7 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.toRoute
+import cz.utb.meteodenik.share.CsvExport
 import cz.utb.meteodenik.ui.*
 import kotlinx.coroutines.launch
 import kotlinx.serialization.Serializable
@@ -57,7 +58,18 @@ internal fun WeatherNavigation(model: WeatherViewModel) {
                 onRemove = model::remove,
                 onOpen = { navigation.navigate(CityDetail(it)) { launchSingleTop = true } },
                 onRefresh = { model.refresh() },
-                onShare = {}, snackbar = snackbar)
+                onShare = { scope.launch {
+                    try {
+                        val uri = CsvExport.create(context, state.cities)
+                        context.startActivity(Intent.createChooser(CsvExport.shareIntent(uri), context.getString(R.string.share)))
+                    } catch (e: ActivityNotFoundException) {
+                        snackbar.showSnackbar(context.getString(R.string.share_unavailable))
+                    } catch (e: IOException) {
+                        snackbar.showSnackbar(context.getString(R.string.export_failed))
+                    } catch (e: SecurityException) {
+                        snackbar.showSnackbar(context.getString(R.string.export_failed))
+                    }
+                } }, snackbar = snackbar)
         }
         composable<CityDetail> { entry ->
             val id = entry.toRoute<CityDetail>().id

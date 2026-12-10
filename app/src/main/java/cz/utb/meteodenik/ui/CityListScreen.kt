@@ -32,6 +32,9 @@ fun CityListScreen(
     Scaffold(modifier.fillMaxSize(), topBar = {
         TopAppBar(title = { Text(stringResource(R.string.app_name)) }, actions = {
             TextButton(onClick = onRefresh, enabled = !state.refreshing) { Text(stringResource(R.string.refresh)) }
+            IconButton(onClick = onShare, enabled = state.cities.isNotEmpty()) {
+                Icon(painterResource(R.drawable.ic_share), stringResource(R.string.share))
+            }
         })
     }, snackbarHost = { SnackbarHost(snackbar) }) { padding ->
         LazyColumn(Modifier.padding(padding).fillMaxSize().imePadding(),
